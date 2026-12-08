@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F6FB" id="theme-meta" />
+  <title>Piso Tracker</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- GCASH-STYLE LAUNCH SPLASH SCREEN -->
+  <div id="splash-screen" class="splash-screen" aria-hidden="true">
+    <div class="splash-content">
+      <div class="splash-logo-wrap">
+        <svg class="brand-p-logo splash-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 22H68C87.8823 22 104 38.1177 104 58C104 77.8823 87.8823 94 68 94H58V110H40V72H68C71.5 72 74.6 70.6 76.9 68.3C74.2 66.5 72.4 63.4 72.4 59.9C72.4 56.4 74.2 53.3 76.9 51.5C74.6 49.2 71.5 47.8 68 47.8H40V22Z" fill="#0D7DFD"/>
+          <circle cx="34" cy="60" r="6.2" fill="#0D7DFD"/>
+          <circle cx="53" cy="60" r="6.2" fill="#0D7DFD"/>
+        </svg>
+      </div>
+      <div class="splash-title">Piso Tracker</div>
+    </div>
+  </div>
+
+  <!-- AMBIENT BACKGROUND GLOWS FOR GLASSMORPHISM -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="app" class="mode-home">
+    
+    <!-- MINIMAL TOP BAR: CLICKABLE [P LOGO] Hello! + COUNT MONEY -->
+    <header class="app-topbar">
+      <button type="button" class="greeting-group pressable" id="btn-logo-home" title="Go to Home">
+        <div class="header-logo-badge">
+          <svg class="brand-p-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 22H68C87.8823 22 104 38.1177 104 58C104 77.8823 87.8823 94 68 94H58V110H40V72H68C71.5 72 74.6 70.6 76.9 68.3C74.2 66.5 72.4 63.4 72.4 59.9C72.4 56.4 74.2 53.3 76.9 51.5C74.6 49.2 71.5 47.8 68 47.8H40V22Z" fill="currentColor"/>
+            <circle cx="34" cy="60" r="6.2" fill="currentColor"/>
+            <circle cx="53" cy="60" r="6.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <h1 class="greeting-text">Hello!</h1>
+      </button>
+
+      <button type="button" class="glass-pill-btn pressable" id="btn-open-reconcile" title="Sync actual wallet balance">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+        <span>Count Money</span>
+      </button>
+    </header>
+
+    <!-- [ HOME | SAVINGS ] FROSTED SEGMENTED SWITCHER (HIDDEN IN HISTORY VIEW) -->
+    <nav class="switcher-wrap" id="switcher-bar" aria-label="Primary sections">
+      <div class="tab-switcher" role="tablist">
+        <button type="button" class="tab-btn active pressable" id="tab-home" data-tab="home" role="tab" aria-selected="true">Home</button>
+        <button type="button" class="tab-btn pressable" id="tab-savings" data-tab="savings" role="tab" aria-selected="false">Savings</button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-body">
+
+      <!-- ================= VIEW 1: HOME ================= -->
+      <section id="view-home" class="view-section active">
+        
+        <!-- PRIMARY VIBRANT BALANCE CARD -->
+        <div class="hero-card" id="hero-home">
+          <div class="hero-top">
+            <span class="hero-eyebrow">Safe to Spend</span>
+            <span class="reserved-chip" id="display-reserved-badge">Reserved ₱0.00</span>
+          </div>
+
+          <div class="hero-amount" id="display-safe-spend">₱0.00</div>
+          <div class="hero-sub">Actual Total on Hand: <strong id="display-actual-total">₱0.00</strong></div>
+
+          <!-- GCASH & CASH ON HAND FROSTED WALLET SPLIT -->
+          <div class="wallet-grid">
+            <div class="wallet-glass">
+              <div class="wallet-label">
+                <span class="status-dot blue"></span> GCash
+              </div>
+              <div class="wallet-value" id="display-gcash">₱0.00</div>
+              <div class="wallet-meta" id="note-gcash">Available</div>
+            </div>
+
+            <div class="wallet-glass">
+              <div class="wallet-label">
+                <span class="status-dot emerald"></span> Cash on Hand
+              </div>
+              <div class="wallet-value" id="display-cash">₱0.00</div>
+              <div class="wallet-meta" id="note-cash">Available</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAFE-TO-SPEND RATIO BAR -->
+        <div class="glass-card ratio-card">
+          <div class="ratio-header">
+            <span class="ratio-title">Spendable Ratio</span>
+            <strong class="ratio-percent" id="display-safe-ratio">100%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="safe-ratio-bar" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- 4 CLEAN LINE-ICON QUICK ACTIONS -->
+        <div class="glass-card action-card">
+          <div class="action-grid">
+            <button type="button" class="action-item pressable" data-modal="modal-income">
+              <div class="action-squircle tint-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14"/><path d="M5 12h14"/>
+                </svg>
+              </div>
+              <span>Allowance</span>
+            </button>
+
+            <button type="button" class="action-item pressable" data-modal="modal-expense">
+              <div class="action-squircle tint-rose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"/>
+                </svg>
+              </div>
+              <span>Spend</span>
+            </button>
+
+            <button type="button" class="action-item pressable" data-modal="modal-payable">
+              <div class="action-squircle tint-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>
+                </svg>
+              </div>
+              <span>Payables</span>
+            </button>
+
+            <button type="button" class="action-item pressable" id="btn-goto-history">
+              <div class="action-squircle tint-slate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                </svg>
+              </div>
+              <span>History</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HIGHLIGHTED UPCOMING PAYABLES SECTION -->
+        <div class="glass-card payable-highlight">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Upcoming Payables</h2>
+              <p class="card-subtitle">Reserved funds for future dues &amp; orders</p>
+            </div>
+            <span class="count-pill" id="payable-count">0</span>
+          </div>
+
+          <div id="payable-list" class="payable-list">
+            <div class="empty-state">No upcoming payables reserved right now.</div>
+          </div>
+        </div>
+
+        <!-- RECENT TRANSACTIONS PREVIEW -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Transactions</h2>
+            <button type="button" class="link-btn pressable" id="btn-see-all-history">See All</button>
+          </div>
+          <div id="recent-tx-list" class="tx-list">
+            <div class="empty-state">No transactions logged yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: SAVINGS ================= -->
+      <section id="view-savings" class="view-section hidden">
+        <div class="hero-card savings-theme">
+          <div class="hero-top">
+            <span class="hero-eyebrow">Protected Savings</span>
+            <span class="reserved-chip emerald-chip">Locked from Spending</span>
+          </div>
+
+          <div class="hero-amount" id="display-total-savings">₱0.00</div>
+          <div class="hero-sub">Kept separate from your daily allowance</div>
+
+          <div class="wallet-grid">
+            <div class="wallet-glass">
+              <div class="wallet-label">
+                <span class="status-dot amber"></span> Alkansya
+              </div>
+              <div class="wallet-value" id="display-alkansya">₱0.00</div>
+              <div class="wallet-meta">Physical coins &amp; bills</div>
+            </div>
+
+            <div class="wallet-glass">
+              <div class="wallet-label">
+                <span class="status-dot sky"></span> Digital Stash
+              </div>
+              <div class="wallet-value" id="display-digital-savings">₱0.00</div>
+              <div class="wallet-meta">GSave / Bank reserve</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card action-card">
+          <div class="action-grid cols-3">
+            <button type="button" class="action-item pressable" data-modal="modal-to-savings">
+              <div class="action-squircle tint-emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+              </div>
+              <span>Move to Savings</span>
+            </button>
+
+            <button type="button" class="action-item pressable" data-modal="modal-direct-savings">
+              <div class="action-squircle tint-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14"/><path d="M5 12h14"/>
+                </svg>
+              </div>
+              <span>Direct Drop</span>
+            </button>
+
+            <button type="button" class="action-item pressable" data-modal="modal-withdraw-savings">
+              <div class="action-squircle tint-rose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>
+                </svg>
+              </div>
+              <span>Withdraw</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Savings Activity</h2>
+            <span class="card-subtitle">Alkansya &amp; Stash log</span>
+          </div>
+          <div id="savings-tx-list" class="tx-list">
+            <div class="empty-state">No savings recorded yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: FULL HISTORY (MONTH / DAY / YEAR) ================= -->
+      <section id="view-history" class="view-section hidden">
+        <div class="glass-card">
+          <div class="history-top-bar">
+            <button type="button" class="back-btn pressable" id="btn-back-home" aria-label="Back to Home">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+              <span>Back</span>
+            </button>
+            <h2 class="card-title">Transaction History</h2>
+          </div>
+
+          <div class="filter-row">
+            <select id="filter-month" class="select-pill" aria-label="Select Month"></select>
+            <select id="filter-year" class="select-pill" aria-label="Select Year"></select>
+          </div>
+
+          <div class="month-summary-bar">
+            <div class="summary-box">
+              <span>Money In</span>
+              <strong class="text-green" id="month-total-in">+₱0.00</strong>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-box">
+              <span>Money Out</span>
+              <strong class="text-red" id="month-total-out">-₱0.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="full-history-container"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= FROSTED BOTTOM SHEET MODALS ================= -->
+  <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+
+  <!-- 1. ADD ALLOWANCE -->
+  <div id="modal-income" class="bottom-modal hidden">
+    <div class="modal-handle"></div>
+    <h3>Add Allowance</h3>
+    <form id="form-income">
+      <label class="field-label">Amount (₱)</label>
+      <input type="number" step="0.01" min="1" id="inc-amount" class="big-input" placeholder="0.00" required />
+
+      <label class="field-label">Destination Wallet</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="inc-wallet" value="gcash" checked /><span>GCash</span></label>
+        <label class="pressable"><input type="radio" name="inc-wallet" value="cash" /><span>Cash on Hand</span></label>
+      </div>
+
+      <label class="field-label">Where did this come from?</label>
+      <input type="text" id="inc-source" class="text-input" placeholder="e.g., Mama, Weekly Allowance, Sideline" />
+      <div class="chip-row" data-target="inc-source">
+        <button type="button" class="chip pressable">Weekly Allowance</button>
+        <button type="button" class="chip pressable">Parents</button>
+        <button type="button" class="chip pressable">Extra Income</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary close-modal pressable">Cancel</button>
+        <button type="submit" class="btn-primary pressable">Save Money In</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 2. LOG EXPENSE -->
+  <div id="modal-expense" class="bottom-modal hidden">
+    <div class="modal-handle"></div>
+    <h3>Log Spending</h3>
+    <form id="form-expense">
+      <label class="field-label">Amount Spent (₱)</label>
+      <input type="number" step="0.01" min="1" id="exp-amount" class="big-input" placeholder="0.00" required />
+
+      <label class="field-label">Paid Using</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="exp-wallet" value="cash" checked /><span>Cash on Hand</span></label>
+        <label class="pressable"><input type="radio" name="exp-wallet" value="gcash" /><span>GCash</span></label>
+      </div>
+
+      <label class="field-label">What did you spend on?</label>
+      <input type="text" id="exp-title" class="text-input" placeholder="e.g., Lunch, Commute fare, Mobile load" />
+      <div class="chip-row" data-target="exp-title">
+        <button type="button" class="chip pressable">Food &amp; Drinks</button>
+        <button type="button" class="chip pressable">Fare</button>
+        <button type="button" class="chip pressable">Load / Data</button>
+        <button type="button" class="chip pressable">School</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary close-modal pressable">Cancel</button>
+        <button type="submit" class="btn-primary btn-danger pressable">Deduct Expense</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 3. ADD FUTURE PAYABLE -->
+  <div id="modal-payable" class="bottom-modal hidden">
+    <div class="modal-handle"></div>
+    <h3>Add Future Payable</h3>
+    <p class="modal-hint">Sets aside money from your current balance so you don't accidentally spend it before it's due.</p>
+    <form id="form-payable">
+      <label class="field-label">What is this payable for?</label>
+      <input type="text" id="pay-title" class="text-input" placeholder="e.g., COD Delivery, School Fee, Bill Due" required />
+      <div class="chip-row" data-target="pay-title">
+        <button type="button" class="chip pressable">COD Delivery</button>
+        <button type="button" class="chip pressable">School Fee</button>
+        <button type="button" class="chip pressable">Bill / Load</button>
+      </div>
+
+      <label class="field-label">Amount to Set Aside (₱)</label>
+      <input type="number" step="0.01" min="1" id="pay-amount" class="big-input" placeholder="0.00" required />
+
+      <label class="field-label">Wallet to Reserve From</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="pay-wallet" value="cash" checked /><span>Cash on Hand</span></label>
+        <label class="pressable"><input type="radio" name="pay-wallet" value="gcash" /><span>GCash</span></label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary close-modal pressable">Cancel</button>
+        <button type="submit" class="btn-primary btn-amber pressable">Set Aside Funds</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 4. MOVE TO SAVINGS -->
+  <div id="modal-to-savings" class="bottom-modal hidden">
+    <div class="modal-handle"></div>
+    <h3>Move to Savings</h3>
+    <p class="modal-hint">Deducts from your spending wallet and adds directly to your savings.</p>
+    <form id="form-to-savings">
+      <label class="field-label">Amount to Save (₱)</label>
+      <input type="number" step="0.01" min="1" id="sav-amount" class="big-input" placeholder="0.00" required />
+
+      <label class="field-label">Take From</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="sav-from" value="cash" checked /><span>Cash on Hand</span></label>
+        <label class="pressable"><input type="radio" name="sav-from" value="gcash" /><span>GCash</span></label>
+      </div>
+
+      <label class="field-label">Deposit Into</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="sav-to" value="alkansya" checked /><span>Alkansya</span></label>
+        <label class="pressable"><input type="radio" name="sav-to" value="digital" /><span>Digital Stash</span></label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary close-modal pressable">Cancel</button>
+        <button type="submit" class="btn-primary btn-teal pressable">Save Now</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 5. DIRECT SAVINGS DROP -->
+  <div id="modal-direct-savings" class="bottom-modal hidden">
+    <div class="modal-handle"></div>
+    <h3>Direct Savings Drop</h3>
+    <p class="modal-hint">Adds straight to your savings without deducting from your Home allowance.</p>
+    <form id="form-direct-savings">
+      <label class="field-label">Amount (₱)</label>
+      <input type="number" step="0.01" min="1" id="dir-amount" class="big-input" placeholder="0.00" required />
+
+      <label class="field-label">Destination</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="dir-to" value="alkansya" checked /><span>Alkansya</span></label>
+        <label class="pressable"><input type="radio" name="dir-to" value="digital" /><span>Digital Stash</span></label>
+      </div>
+
+      <label class="field-label">Source / Note</label>
+      <input type="text" id="dir-note" class="text-input" placeholder="e.g., Spare coins, Gift" />
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary close-modal pressable">Cancel</button>
+        <button type="submit" class="btn-primary btn-teal pressable">Add to Savings</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 6. WITHDRAW FROM SAVINGS (UPDATES CASH ON HAND OR GCASH) -->
+  <div id="modal-withdraw-savings" class="bottom-modal hidden">
+    <div class="modal-handle"></div>
+    <h3>Withdraw Savings</h3>
+    <p class="modal-hint">Deducts from savings and adds the money to your chosen wallet on Home.</p>
+    <form id="form-withdraw-savings">
+      <label class="field-label">Amount (₱)</label>
+      <input type="number" step="0.01" min="1" id="wit-amount" class="big-input" placeholder="0.00" required />
+
+      <label class="field-label">Withdraw From</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="wit-from" value="alkansya" checked /><span>Alkansya</span></label>
+        <label class="pressable"><input type="radio" name="wit-from" value="digital" /><span>Digital Stash</span></label>
+      </div>
+
+      <label class="field-label">Move Into Wallet</label>
+      <div class="segment-choice">
+        <label class="pressable"><input type="radio" name="wit-to" value="cash" checked /><span>Cash on Hand</span></label>
+        <label class="pressable"><input type="radio" name="wit-to" value="gcash" /><span>GCash</span></label>
+      </div>
+
+      <label class="field-label">Reason</label>
+      <input type="text" id="wit-note" class="text-input" placeholder="e.g., Emergency, Planned purchase" required />
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary close-modal pressable">Cancel</button>
+        <button type="submit" class="btn-primary btn-danger pressable">Confirm Withdraw</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 7. COUNT MONEY (RECONCILE) -->
+  <div id="modal-reconcile" class="bottom-modal hidden">
+    <div class="modal-handle"></div>
+    <h3>Count Money</h3>
+    <p class="modal-hint">Enter what you actually have right now. Any missing difference is logged automatically so your totals match reality.</p>
+    <form id="form-reconcile">
+      <label class="field-label">Actual Cash in Wallet Right Now (₱)</label>
+      <input type="number" step="0.01" min="0" id="rec-cash" class="big-input" required />
+
+      <label class="field-label">Actual GCash Balance Right Now (₱)</label>
+      <input type="number" step="0.01" min="0" id="rec-gcash" class="big-input" required />
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary close-modal pressable">Cancel</button>
+        <button type="submit" class="btn-primary pressable">Sync Actual Balances</button>
+      </div>
+    </form>
+  </div>
+<!-- IN-APP FROSTED NOTIFICATION BANNER -->
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite">
+    <div id="toast-icon" class="toast-icon info"></div>
+    <div class="toast-body">
+      <div id="toast-title" class="toast-title">Saved</div>
+      <div id="toast-msg" class="toast-msg">Transaction recorded.</div>
+    </div>
+  </div>
+
+  <!-- CUSTOM GLASS CONFIRMATION SHEET (REPLACES BROWSER CONFIRM) -->
+  <div id="confirm-backdrop" class="confirm-backdrop hidden"></div>
+  <div id="modal-confirm" class="bottom-modal confirm-sheet hidden">
+    <div class="modal-handle"></div>
+    <h3 id="confirm-title">Confirm Action</h3>
+    <p id="confirm-msg" class="modal-hint">Are you sure you want to proceed?</p>
+    <div class="modal-actions">
+      <button type="button" id="confirm-cancel" class="btn-secondary pressable">Cancel</button>
+      <button type="button" id="confirm-ok" class="btn-primary btn-amber pressable">Confirm</button>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>

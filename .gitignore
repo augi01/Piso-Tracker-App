@@ -1,0 +1,14 @@
+# Node dependencies
+node_modules/
+
+# Android build outputs & local machine paths
+android/build/
+android/app/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
